@@ -1,6 +1,6 @@
 {
   // Hosting on Cloudflare: the site as static files, plus the counter in server/.
-  "name": "slept365",
+  "name": "bodyrewind",
   "main": "server/worker.js",
   "compatibility_date": "2026-12-01",
   "assets": { "directory": "." },

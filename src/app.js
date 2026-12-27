@@ -11,7 +11,7 @@ import * as f from './format.js';
 
 const $ = (id) => document.getElementById(id);
 // The address on the share image is wherever this copy of the site is hosted.
-const SITE = /^(localhost|127\.|.*claude)/.test(location.host) ? 'slept365' : `${location.host}${location.pathname.replace(/\/(index\.html)?$/, '')}`;
+const SITE = /^(localhost|127\.|.*claude)/.test(location.host) ? 'BodyRewind for Garmin' : `${location.host}${location.pathname.replace(/\/(index\.html)?$/, '')}`;
 const h24 = !new Intl.DateTimeFormat(undefined, { hour: 'numeric' }).resolvedOptions().hour12;
 
 const now = new Date();
@@ -185,7 +185,7 @@ async function renderCard() {
     if (cardUrl) URL.revokeObjectURL(cardUrl);
     cardUrl = URL.createObjectURL(blob);
     $('card').src = $('save').href = cardUrl;
-    $('save').download = `slept365-${year}.png`;
+    $('save').download = `bodyrewind-${year}.png`;
   });
 }
 

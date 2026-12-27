@@ -1,8 +1,8 @@
-# slept365
+# BodyRewind for Garmin
 
 **Every night and every workout of your Garmin year, in one picture.** Free, open source, and nothing leaves your browser.
 
-**[Open slept365](https://shahid378.github.io/slept365/)** (it starts with a made-up year, so you can look before you have your files)
+It starts with a made-up year, so you can look before you have your files.
 
 ![Every night of a sample year drawn as a bar from bedtime to wake-up, blue for good and red for rough, with training below](docs/preview.png)
 
@@ -44,7 +44,7 @@ From a full export it opens only the workout, sleep and daily summary files, nev
 ## Known limits
 
 - CSV reports must be exported in English.
-- The full export format is undocumented. The reader follows [public](https://github.com/Wewoc/Garmin_Local_Archive/blob/main/src/docs/REFERENCE_GARMIN_EXPORT.md) [descriptions](https://github.com/AstralunaProject/nokudos) of it and is tested on synthetic files, so please [open an issue](https://github.com/shahid378/slept365/issues) if yours doesn't load. Describe the file, but **don't attach your data**.
+- The full export format is undocumented. The reader follows [public](https://github.com/Wewoc/Garmin_Local_Archive/blob/main/src/docs/REFERENCE_GARMIN_EXPORT.md) [descriptions](https://github.com/AstralunaProject/nokudos) of it and is tested on synthetic files, so please [open an issue](https://github.com/shahid378/bodyrewind/issues) if yours doesn't load. Describe the file, but **don't attach your data**.
 - Activities.csv doesn't say whether distances are in km or miles. Tick the box if yours are in miles.
 
 ## Development
