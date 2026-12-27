@@ -1,0 +1,66 @@
+# slept365
+
+**Every night and every workout of your Garmin year, in one picture.** Free, open source, and nothing leaves your browser.
+
+**[Open slept365](https://shahid378.github.io/slept365/)** (it starts with a made-up year, so you can look before you have your files)
+
+![Every night of a sample year drawn as a bar from bedtime to wake-up, blue for good and red for rough, with training below](docs/preview.png)
+
+Most year recaps count kilometres. This one starts with sleep: each night is a bar from bedtime to wake-up, coloured by your sleep score, with that day's training under it.
+
+## What you get
+
+- Good nights and rough nights, your best and worst, and the longest run of each
+- Whether you slept better after training days or rest days
+- Hours, distance and reps by sport, training streaks, steps and lowest resting heart rate
+- A share image for posts (1080×1350) or stories (1080×1920)
+
+## Getting your files
+
+| | Reports | Full export |
+|---|---|---|
+| **Wait** | None | Often about two days, up to 30 |
+| **Where** | Garmin Connect on the web: Activities, then Export CSV. Reports, then sleep at **4 weeks**, then export, once per period | [Data management](https://www.garmin.com/account/datamanagement/), then Export Your Data |
+| **Drop in** | All the CSV files together | The ZIP as it is, or its unzipped folder |
+
+You can mix both. Days that appear twice are counted once.
+
+## Privacy
+
+There is no server, account, cookie or analytics. The page's Content Security Policy sets `connect-src 'none'`, so the browser itself blocks it from sending data. From a full export it opens only the workout, sleep and daily summary files, never your profile, emails or GPS tracks.
+
+## How it counts
+
+- **Good night:** a Garmin sleep score of 80 or more. Nights without a score need 7 hours of sleep.
+- **Training:** everything you recorded except driving, motorbikes, boats and flying.
+- **Dates:** a night belongs to the day you woke up, as in Garmin Connect.
+- **After training:** compares sleep scores after days with and without a workout, if there are at least 10 nights of each. It shows a pattern, not a cause.
+
+## Known limits
+
+- CSV reports must be exported in English.
+- The full export format is undocumented. The reader follows [public](https://github.com/Wewoc/Garmin_Local_Archive/blob/main/src/docs/REFERENCE_GARMIN_EXPORT.md) [descriptions](https://github.com/AstralunaProject/nokudos) of it and is tested on synthetic files, so please [open an issue](https://github.com/shahid378/slept365/issues) if yours doesn't load. Describe the file, but **don't attach your data**.
+- Activities.csv doesn't say whether distances are in km or miles. Tick the box if yours are in miles.
+
+## Development
+
+Plain ES modules, no dependencies, no build step. Tests need Node 20 or later.
+
+```sh
+npm start   # http://localhost:8000
+npm test
+```
+
+| File | Job |
+|---|---|
+| `src/zip.js`, `csv.js`, `dates.js` | Reading formats |
+| `src/reports.js`, `account.js`, `load.js` | Garmin's CSV reports, its account export, and merging them |
+| `src/stats.js` | Every number on the page |
+| `src/nights.js`, `card.js` | The picture and the share image |
+| `src/app.js`, `demo.js` | The page and its sample year |
+
+Good first contributions: CSV headers in other languages, and more sports in `src/stats.js`.
+
+## Licence
+
+[MIT](LICENSE). The font is [Familjen Grotesk](https://github.com/Familjen-Sthlm/Familjen-Grotesk) under the [OFL](fonts/OFL.txt). Not affiliated with Garmin.

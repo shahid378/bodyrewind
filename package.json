@@ -1,0 +1,13 @@
+{
+  "name": "slept365",
+  "version": "0.1.0",
+  "private": true,
+  "description": "Your Garmin year, drawn as every night and every workout. Runs entirely in your browser.",
+  "type": "module",
+  "license": "MIT",
+  "engines": { "node": ">=20" },
+  "scripts": {
+    "test": "node --test",
+    "start": "python3 -m http.server 8000"
+  }
+}
