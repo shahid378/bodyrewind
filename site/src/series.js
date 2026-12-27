@@ -38,7 +38,7 @@ export function readCell(cell) {
   if (m) return { value: +m[1] + m[2] / 60, unit: `min${m[3] ? ` ${m[3]}` : ''}` };
   m = text.match(/^(?:(\d+)\s*h)?\s*(?:(\d+)\s*min)?$/);
   if (m && (m[1] || m[2])) return { value: (+m[1] || 0) + (+m[2] || 0) / 60, unit: 'hours' };
-  m = text.match(/^([+-]?\d[\d,]*(?:\.\d+)?|[+-]?\.\d+)\s*([^\d]*)$/);
+  m = text.match(/^([+-]?\d[\d,]*(?:\.\d+)?|[+-]?\.\d+)([^\d]*)$/);
   return m ? { value: parseFloat(m[1].replace(/,/g, '')), unit: m[2].trim() } : null;
 }
 
@@ -48,6 +48,8 @@ export const nameHint = (file) => file.split('/').pop().replace(/\.csv$/i, '').r
   .filter((p) => p && !/^(garmin( connect)?|(garmin )?(\d+|one) (year|weeks?|months?|days?)|[a-z]{3,9} \d{1,2}(,? \d{4})?|\d[\d-]*)$/i.test(p))
   .map((p) => p.replace(/^garmin /i, '')).join(', ');
 
+// A column can be called anything, even "constructor", which every object answers to.
+const own = (table, key) => (Object.hasOwn(table, key) ? table[key] : undefined);
 const isEmpty = (cell) => !cell || /^-+$/.test(cell);
 const mean = (list) => list.reduce((a, b) => a + b, 0) / list.length;
 
@@ -101,14 +103,14 @@ export function readSeries(rows, { today, name = '' }) {
     if (!numeric.length || numeric.length < filled * 0.6) continue;
 
     const column = c === valueCol ? '' : (header[c] ?? '');
-    let label = LABELS[column.toLowerCase()] ?? column;
+    let label = own(LABELS, column.toLowerCase()) ?? column;
     if (!label || /^actual$/i.test(label) || (title && width === 2)) label = title || hint || 'Report';
     if (typeCol > 0 && !title) label = /activit/i.test(hint) || !hint ? 'Number of activities' : hint;
 
     // The "Value" layout repeats the number with its unit in the next column.
     const unitCell = c === valueCol ? body.map((r) => readCell(r[c + 1])).find(Boolean) : null;
     const found = unitCell?.unit || numeric[0].unit;
-    const unit = { Meters: 'm', Watts: 'W' }[found] ?? found;
+    const unit = own({ Meters: 'm', Watts: 'W' }, found) ?? found;
 
     // VO2 max and the like are about you, whichever sport's page they came from.
     const personal = groupOf(label) === 'Fitness';

@@ -1,6 +1,12 @@
-import { readZip } from './zip.js';
+import { readZip, textUpTo } from './zip.js';
 import { readReport } from './reports.js';
 import { readAccount, familyOf } from './account.js';
+import { toDay } from './dates.js';
+
+// Far above anything Garmin writes. Past these, a file is damaged or hostile and could freeze the tab.
+const MAX_CSV = 10e6, MAX_JSON = 100e6;
+const FIRST_DAY = toDay(1990, 1, 1), LAST_DAY = toDay(2100, 1, 1);
+const dated = (x) => Number.isInteger(x.day) && x.day >= FIRST_DAY && x.day < LAST_DAY;
 
 /**
  * Turns whatever was dropped (ZIPs, CSVs, an unzipped folder) into one set of records.
@@ -16,14 +22,14 @@ export async function loadFiles(files, { today, miles = false, onProgress = () =
     const family = familyOf(name);
     if (family) {
       onProgress(`Reading ${{ activities: 'workouts', sleep: 'sleep', daily: 'steps' }[family]}`);
-      try { account.push({ family, json: JSON.parse(await text()) }); data.used.push({ name: short, as: 'account export' }); }
+      try { account.push({ family, json: JSON.parse(await text(MAX_JSON)) }); data.used.push({ name: short, as: 'account export' }); }
       catch { data.problems.push(`${short} could not be read, so it was skipped.`); }
     } else if (/\.csv$/i.test(name)) {
       let report;
-      try { report = readReport(await text(), { today, miles, name }); }
+      try { report = readReport(await text(MAX_CSV), { today, miles, name }); }
       catch { data.problems.push(`${short} could not be read, so it was skipped.`); return; }
       if (report.kind === 'activities') data.csvActivities = true;
-      for (const k of ['workouts', 'nights', 'steps', 'series']) if (report[k]) data[k].push(...report[k]);
+      for (const k of ['workouts', 'nights', 'steps', 'series']) if (report[k]) data[k] = data[k].concat(report[k]);
       if (report.lifts) data.lifts.push(report.lifts);
       const as = {
         activities: `${report.workouts?.length} workouts`, sleep: `${report.nights?.length} nights`, steps: 'Steps',
@@ -47,11 +53,18 @@ export async function loadFiles(files, { today, miles = false, onProgress = () =
           if (familyOf(e.name) || (!official && /\.csv$/i.test(e.name) && !/__MACOSX/.test(e.name))) await visit(e.name, e.text);
         }
       } catch (err) { data.problems.push(`${name}: ${err.message}`); }
-    } else await visit(name, () => blob.text());
+    } else await visit(name, (limit) => textUpTo(blob.stream(), limit, name));
   }
 
-  const fromAccount = readAccount(account);
-  for (const k of ['workouts', 'nights', 'steps', 'series']) data[k].push(...fromAccount[k]);
+  // File by file would lose the time zones, which the daily files hold for the sleep files.
+  try {
+    const fromAccount = readAccount(account);
+    for (const k of ['workouts', 'nights', 'steps', 'series']) data[k] = data[k].concat(fromAccount[k]);
+  } catch { data.problems.push('The account export has an unexpected layout, so it was skipped.'); }
+
+  for (const k of ['workouts', 'nights', 'steps']) data[k] = data[k].filter(dated);
+  data.series = data.series.map((s) => ({ ...s, points: s.points.filter(dated) })).filter((s) => s.points.length);
+  data.lifts = data.lifts.map((l) => ({ ...l, rows: l.rows.filter(dated) }));
   return { ...data, ...dedupe(data) };
 }
 

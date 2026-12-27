@@ -29,12 +29,12 @@ export function readAccount(files) {
     .flatMap((f) => (Array.isArray(f.json) ? f.json : [f.json])).filter((r) => r && typeof r === 'object');
 
   const workouts = [];
-  for (const a of rows('activities').flatMap((r) => r.summarizedActivitiesExport ?? (r.activityId ? [r] : []))) {
+  for (const a of rows('activities').flatMap((r) => r.summarizedActivitiesExport ?? (r.activityId ? [r] : [])).filter(Boolean)) {
     const local = +a.startTimeLocal || +a.beginTimestamp || +a.startTimeGmt;
     // A triathlon is listed as a whole and again as its legs.
     if (!local || !positive(a.duration) || a.parentId) continue;
     const reps = positive(a.totalReps)
-      ?? (a.summarizedExerciseSets ?? []).reduce((n, s) => n + (positive(s?.reps) ?? 0), 0);
+      ?? (Array.isArray(a.summarizedExerciseSets) ? a.summarizedExerciseSets : []).reduce((n, s) => n + (positive(s?.reps) ?? 0), 0);
     workouts.push({
       day: Math.floor(local / 864e5),
       start: minutesOf(local),

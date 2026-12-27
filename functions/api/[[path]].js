@@ -5,7 +5,7 @@ const CREATE = 'CREATE TABLE IF NOT EXISTS totals (event TEXT PRIMARY KEY, n INT
 const ADD = 'INSERT INTO totals VALUES (?, 1) ON CONFLICT (event) DO UPDATE SET n = n + 1';
 
 const json = (body, maxAge = 0) => Response.json(body, {
-  headers: { 'Cache-Control': maxAge ? `public, max-age=${maxAge}` : 'no-store' },
+  headers: { 'Cache-Control': maxAge ? `public, max-age=${maxAge}` : 'no-store', 'X-Content-Type-Options': 'nosniff' },
 });
 
 /** Reads both totals, first adding one to `event` if there is one. */

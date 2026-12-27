@@ -8,7 +8,23 @@ const CENTRAL = 0x02014b50, LOCAL = 0x04034b50;
 const view = async (blob, start, end) => new DataView(await blob.slice(start, end).arrayBuffer());
 const u64 = (v, at) => Number(v.getBigUint64(at, true));
 
-/** @returns {Promise<{name: string, size: number, text: () => Promise<string>}[]>} */
+/** Reads a stream as text, giving up past `limit` bytes. A tiny file can unpack to gigabytes. */
+export async function textUpTo(stream, limit, name) {
+  const reader = stream.getReader(), decoder = new TextDecoder();
+  let bytes = 0, text = '';
+  for (;;) {
+    const { done, value } = await reader.read();
+    if (done) return text + decoder.decode();
+    bytes += value.byteLength;
+    if (bytes > limit) {
+      await reader.cancel().catch(() => {});
+      throw new Error(`${name} is too large to be a Garmin report.`);
+    }
+    text += decoder.decode(value, { stream: true });
+  }
+}
+
+/** @returns {Promise<{name: string, size: number, text: (limit?: number) => Promise<string>}[]>} */
 export async function readZip(blob) {
   const tailStart = Math.max(0, blob.size - 65557);
   const tail = await view(blob, tailStart, blob.size);
@@ -53,19 +69,19 @@ export async function readZip(blob) {
     }
 
     if (!name.endsWith('/')) {
-      entries.push({ name, size: full, text: () => entryText(blob, { name, method, packed, local }) });
+      entries.push({ name, size: full, text: (limit = Infinity) => entryText(blob, { name, method, packed, local }, limit) });
     }
     p = extraEnd + commentLen;
   }
   return entries;
 }
 
-async function entryText(blob, { name, method, packed, local }) {
+async function entryText(blob, { name, method, packed, local }, limit) {
   const head = await view(blob, local, local + 30);
   if (head.getUint32(0, true) !== LOCAL) throw new Error(`Could not read ${name} in the ZIP.`);
   const start = local + 30 + head.getUint16(26, true) + head.getUint16(28, true);
   const body = blob.slice(start, start + packed);
-  if (method === 0) return body.text();
+  if (method === 0) return textUpTo(body.stream(), limit, name);
   if (method !== 8) throw new Error(`Could not read ${name}: unsupported compression.`);
-  return new Response(body.stream().pipeThrough(new DecompressionStream('deflate-raw'))).text();
+  return textUpTo(body.stream().pipeThrough(new DecompressionStream('deflate-raw')), limit, name);
 }
