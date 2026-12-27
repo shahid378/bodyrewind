@@ -28,7 +28,11 @@ You can mix both. Days that appear twice are counted once, and the 1 year sleep 
 
 ## Privacy
 
-There is no server, account, cookie or analytics. The page's Content Security Policy sets `connect-src 'none'`, so the browser itself blocks it from sending data. From a full export it opens only the workout, sleep and daily summary files, never your profile, emails or GPS tracks.
+Your files are read in the tab and never uploaded. There are no accounts, cookies, trackers or outside services, and the page's Content Security Policy (`connect-src 'self'`) stops it from contacting any other site.
+
+The site counts two things, visits and recaps made, as [two running totals](server/worker.js). A request to the counter carries only the word `visits` or `recaps`. No addresses, browser details, times or stats are stored.
+
+From a full export it opens only the workout, sleep and daily summary files, never your profile, emails or GPS tracks.
 
 ## How it counts
 
@@ -45,7 +49,7 @@ There is no server, account, cookie or analytics. The page's Content Security Po
 
 ## Development
 
-Plain ES modules, no dependencies, no build step. Tests need Node 20 or later.
+Plain ES modules, no dependencies, no build step. The page works on any static host; `server/` is only the counter, and without it the page simply shows no count. Tests need Node 20 or later.
 
 ```sh
 npm start   # http://localhost:8000
@@ -60,8 +64,13 @@ npm test
 | `src/stats.js` | Every number on the page |
 | `src/nights.js`, `card.js` | The picture and the share image |
 | `src/app.js`, `demo.js` | The page and its sample year |
+| `src/counter.js`, `server/worker.js` | The two public totals |
 
 Good first contributions: CSV headers in other languages, and more sports in `src/sports.js`.
+
+## Hosting your own
+
+It runs on Cloudflare's free plan: import the repository under Workers & Pages and deploy, or run `npx wrangler deploy`. The counter creates its own storage.
 
 ## Licence
 

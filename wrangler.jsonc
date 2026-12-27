@@ -1,0 +1,11 @@
+{
+  // Hosting on Cloudflare: the site as static files, plus the counter in server/.
+  "name": "slept365",
+  "main": "server/worker.js",
+  "compatibility_date": "2026-12-01",
+  "assets": { "directory": "." },
+  "durable_objects": { "bindings": [{ "name": "COUNTER", "class_name": "Counter" }] },
+  "migrations": [{ "tag": "v1", "new_sqlite_classes": ["Counter"] }],
+  // No request logs.
+  "observability": { "enabled": false }
+}

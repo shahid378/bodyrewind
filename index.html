@@ -2,7 +2,7 @@
 <html lang="en">
 <head>
 <meta charset="utf-8">
-<meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'self'; style-src 'self'; font-src 'self'; img-src 'self' blob: data:; connect-src 'none'; form-action 'none'; base-uri 'none'">
+<meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'self'; style-src 'self'; font-src 'self'; img-src 'self' blob: data:; connect-src 'self'; form-action 'none'; base-uri 'none'">
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <title>slept365</title>
 <meta name="description" content="Drop in your Garmin files and see every night and every workout of your year. Free, open source, and nothing leaves your browser.">
@@ -24,6 +24,7 @@
   <div>
     <h1 id="title">See every night and every workout of your Garmin year</h1>
     <p id="lede">Drop in your Garmin files. They are read in this tab and never uploaded.</p>
+    <p id="used-by" hidden></p>
   </div>
   <div class="drop" id="drop">
     <label class="button" for="file">Choose Garmin files</label>
@@ -104,7 +105,7 @@
 <section class="band">
   <h2>How it counts</h2>
   <p>A good night has a Garmin sleep score of 80 or more. Nights without a score count as good from 7 hours of sleep. Driving, motorbike and flying activities are left out of your training.</p>
-  <p>This page has no server, no analytics and no cookies, and its security policy blocks it from sending anything. The <a href="https://github.com/shahid378/slept365">code is open</a> if you want to check.</p>
+  <p>Your files and numbers never leave this tab. The site keeps two totals, visits and recaps made, and adds one to them without noting who you are. There are no cookies, no tracking and no outside services, and the page's security policy blocks it from contacting any other site. The <a href="https://github.com/shahid378/slept365">code is open</a> if you want to check.</p>
 </section>
 </main>
 <footer class="band"><p>Free and open source under the MIT licence. Not affiliated with Garmin. Not medical advice.</p></footer>

@@ -6,10 +6,12 @@ import { drawCard, headline } from './card.js';
 import { toDay } from './dates.js';
 import { trends, topLifts } from './series.js';
 import { trendCard } from './trend-card.js';
+import { countOnce } from './counter.js';
 import * as f from './format.js';
 
 const $ = (id) => document.getElementById(id);
-const SITE = 'shahid378.github.io/slept365';
+// The address on the share image is wherever this copy of the site is hosted.
+const SITE = /^(localhost|127\.|.*claude)/.test(location.host) ? 'slept365' : `${location.host}${location.pathname.replace(/\/(index\.html)?$/, '')}`;
 const h24 = !new Intl.DateTimeFormat(undefined, { hour: 'numeric' }).resolvedOptions().hour12;
 
 const now = new Date();
@@ -123,6 +125,13 @@ function renderTrends() {
   }));
 }
 
+/** A small number says nobody uses this, so it stays hidden until it means something. */
+function showCount(totals) {
+  if (!totals || totals.recaps < 25) return;
+  $('used-by').textContent = `${f.count(totals.recaps)} Garmin years drawn here so far.`;
+  $('used-by').hidden = false;
+}
+
 function renderFiles({ used = [], unused = [] }) {
   const box = $('files-read');
   box.hidden = !used.length && !unused.length;
@@ -201,6 +210,7 @@ async function open(list) {
   data = next; files = list; active = null; $('tip').hidden = true;
   if (!years.includes(year)) year = years[0];
   render();
+  countOnce('recaps').then(showCount);
 }
 
 /** Walks dropped folders too: Safari unzips downloads, so many people have a folder. */
@@ -233,7 +243,7 @@ $('miles').addEventListener('change', () => (files && data.csvActivities ? open(
 $('year').addEventListener('change', (e) => { year = +e.target.value; showDay(null); render(); });
 for (const id of ['size-post', 'size-story', 'credit']) $(id).addEventListener('change', renderCard);
 $('copy').addEventListener('click', async () => {
-  const text = `My ${year}: ${headline(summary).join(' ').toLowerCase()}${$('credit').checked ? ` Yours: https://${SITE}` : ''}`;
+  const text = `My ${year}: ${headline(summary).join(' ').toLowerCase()}${$('credit').checked ? ` Yours: ${SITE.includes('.') ? 'https://' : ''}${SITE}` : ''}`;
   try { await navigator.clipboard.writeText(text); $('copy').textContent = 'Copied'; }
   catch { $('copy').textContent = 'Copying was blocked'; }
   setTimeout(() => { $('copy').textContent = 'Copy caption'; }, 1800);
@@ -268,4 +278,5 @@ chart.addEventListener('keydown', (e) => {
 
 new ResizeObserver(() => drawChart()).observe(chart);
 render();
+countOnce('visits').then(showCount);
 document.fonts.ready.then(drawChart);
