@@ -30,9 +30,9 @@ You can mix both. Days that appear twice are counted once, and the 1 year sleep 
 
 ## Privacy
 
-Your files are read in the tab and never uploaded. There are no accounts, cookies, trackers or outside services, and the page's Content Security Policy (`connect-src 'self'`) stops it from contacting any other site.
+Your files are read in the tab and never uploaded. There are no accounts, cookies or trackers, and the page's Content Security Policy (`connect-src 'self'`) stops it from contacting any other site.
 
-The site counts two things, visits and recaps made, as [two running totals](functions/api/%5B%5Bpath%5D%5D.js). A request to the counter carries only the word `visits` or `recaps`. No addresses, browser details, times or stats are stored. Your browser keeps a small note that it was counted, so reloading doesn't count twice.
+The site counts two things, visits and recaps made, as [two running totals](functions/api/%5B%5Bpath%5D%5D.js). A request to the counter carries only the word `visits` or `recaps`. No addresses, browser details, times or stats are stored. Your browser keeps a small note that it was counted, so reloading doesn't count twice. Like any web host, Cloudflare handles visitors' connections, and a browser may report a failed connection to it. This project doesn't collect or see either.
 
 From a full export it opens only the workout, sleep and daily summary files, never your profile, emails or GPS tracks.
 
