@@ -20,6 +20,11 @@ const fullYear = (y) => (y < 100 ? 2000 + y : y);
 function named(text, today) {
   const m = text.match(/^([a-z]{3})[a-z]*\.? (\d{1,2})(?:,? (\d{4}))?$/i);
   const n = !m && text.match(/^(\d{1,2}) ([a-z]{3})[a-z]*\.?(?:,? (\d{4}))?$/i);
+  // "Jun 2026" is a month and "Nov 29 - Dec 5" a week. Both go by their first day.
+  const whole = !m && !n && text.match(/^([a-z]{3})[a-z]*\.? (\d{4})$/i);
+  if (whole) return valid(+whole[2], MONTHS.indexOf(whole[1].toLowerCase()) + 1, 1);
+  const range = !m && !n && text.match(/^([a-z]{3,9}\.? \d{1,2}(?:, \d{4})?) ?[-–] ?(?:[a-z]{3,9}\.? )?\d{1,2}(, \d{4})?$/i);
+  if (range) return named(/\d{4}/.test(range[1]) ? range[1] : range[1] + (range[2] ?? ''), today);
   if (!m && !n) return null;
   const month = MONTHS.indexOf((m ? m[1] : n[2]).toLowerCase()) + 1;
   const d = +(m ? m[2] : n[1]);
@@ -50,6 +55,9 @@ export function parseDateColumn(values, today) {
     ([m, d, y]) => valid(fullYear(y), m, d),
     ([y, m, d]) => (y <= 31 ? valid(fullYear(y), m, d) : null),
   ];
+  // With slashes and a full year, Garmin's reports put the month first. This matters for
+  // monthly rows, where 01/01, 02/01, 03/01 would pass for three days in January.
+  const slashes = texts.every((t, i) => !parts[i] || /^\d{1,2}\/\d{1,2}\/\d{4}$/.test(t));
   const count = parts.filter(Boolean).length;
   let best = null;
   for (const order of orders) {
@@ -60,6 +68,7 @@ export function parseDateColumn(values, today) {
     let spread = 0;
     for (let i = 1; i < found.length; i++) spread += Math.abs(found[i] - found[i - 1]);
     if (found.some((d) => d > today + 2)) spread += 1e6;
+    if (slashes && order !== orders[2]) spread += 1e5;
     if (!best || spread < best.spread) best = { days, spread };
   }
   return texts.map((t, i) => best?.days[i] ?? named(t, today));

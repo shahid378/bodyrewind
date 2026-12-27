@@ -13,6 +13,7 @@ Most year recaps count kilometres. This one starts with sleep: each night is a b
 - Good nights and rough nights, your best and worst, and the longest run of each
 - Whether you slept better after training days or rest days
 - Hours, distance and reps by sport, training streaks, steps and lowest resting heart rate
+- A chart for every other report you drop in: HRV, resting heart rate, Body Battery, stress, VO₂ max, weight, calories, running form and more, even ones it has never seen
 - A share image for posts (1080×1350) or stories (1080×1920)
 
 ## Getting your files
@@ -20,10 +21,10 @@ Most year recaps count kilometres. This one starts with sleep: each night is a b
 | | Reports | Full export |
 |---|---|---|
 | **Wait** | None | Often about two days, up to 30 |
-| **Where** | Garmin Connect on the web: Activities, then Export CSV. Reports, then sleep at **4 weeks**, then export, once per period | [Data management](https://www.garmin.com/account/datamanagement/), then Export Your Data |
+| **Where** | Garmin Connect on the web: Activities, then Export CSV. Reports, then sleep at **4 weeks**, then export, once per period. Add any other report you like | [Data management](https://www.garmin.com/account/datamanagement/), then Export Your Data |
 | **Drop in** | All the CSV files together | The ZIP as it is, or its unzipped folder |
 
-You can mix both. Days that appear twice are counted once.
+You can mix both. Days that appear twice are counted once, and the 1 year sleep report fills in weeks without single nights.
 
 ## Privacy
 
@@ -54,12 +55,13 @@ npm test
 | File | Job |
 |---|---|
 | `src/zip.js`, `csv.js`, `dates.js` | Reading formats |
-| `src/reports.js`, `account.js`, `load.js` | Garmin's CSV reports, its account export, and merging them |
+| `src/reports.js`, `account.js`, `load.js` | Workouts, sleep and steps from CSV reports or the account export, and merging them |
+| `src/series.js`, `trend-card.js` | Every other report, read by its structure, and its chart |
 | `src/stats.js` | Every number on the page |
 | `src/nights.js`, `card.js` | The picture and the share image |
 | `src/app.js`, `demo.js` | The page and its sample year |
 
-Good first contributions: CSV headers in other languages, and more sports in `src/stats.js`.
+Good first contributions: CSV headers in other languages, and more sports in `src/sports.js`.
 
 ## Licence
 

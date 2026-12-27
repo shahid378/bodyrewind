@@ -45,6 +45,8 @@ export function readAccount(files) {
     });
   }
 
+  const stress = { label: 'Stress', unit: '', adds: false, sport: '', points: [] };
+  const active = { label: 'Active Calories', unit: '', adds: true, sport: '', points: [] };
   const steps = [], offsets = new Map(), resting = new Map();
   for (const d of rows('daily')) {
     if (typeof d.calendarDate !== 'string') continue;
@@ -52,6 +54,9 @@ export function readAccount(files) {
     const utc = gmt(d.wellnessStartTimeGmt), local = gmt(d.wellnessStartTimeLocal);
     if (utc != null && local != null) offsets.set(day, local - utc);
     if (positive(d.restingHeartRate)) resting.set(day, +d.restingHeartRate);
+    const level = positive(d.allDayStress?.aggregatorList?.find((a) => a.type === 'TOTAL')?.averageStressLevel);
+    if (level) stress.points.push({ day, period: 1, value: level });
+    if (positive(d.activeKilocalories)) active.points.push({ day, period: 1, value: +d.activeKilocalories });
     if (positive(d.totalSteps)) steps.push({ day, steps: +d.totalSteps, span: 1 });
   }
 
@@ -75,5 +80,5 @@ export function readAccount(files) {
       restingHr: resting.get(day) ?? null,
     });
   }
-  return { workouts, nights, steps };
+  return { workouts, nights, steps, series: [stress, active].filter((s) => s.points.length) };
 }

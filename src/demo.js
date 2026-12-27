@@ -1,5 +1,5 @@
 // A made-up year. Nobody's real data, and the same on every visit.
-import { toDay } from './dates.js';
+import { toDay, isoOf } from './dates.js';
 
 export function demoData(year = 2026) {
   let seed = 7;
@@ -11,6 +11,8 @@ export function demoData(year = 2026) {
   };
   const wobble = () => rnd() + rnd() + rnd() - 1.5;
   const workouts = [], nights = [], steps = [];
+  const series = [['HRV, 7-day average', 'ms'], ['Stress', ''], ['Body Battery, daily high', ''], ['VO₂ Max', '']]
+    .map(([label, unit]) => ({ label, unit, adds: false, sport: '', points: [] }));
   const first = toDay(year, 1, 1), last = toDay(year, 12, 20);
   let trained = false;
 
@@ -39,7 +41,13 @@ export function demoData(year = 2026) {
       else if (pick < 0.86) add('strength_training', 0.8 + rnd() * 0.5, 0, 1110, 120 + Math.round(rnd() * 130));
       else { const h = 0.5 + rnd() * 0.3; add('lap_swimming', h, h * 2.3, 430); }
     }
+    const strain = (deadline ? 1 : 0) + (sick ? 1.4 : 0) - (holiday ? 0.6 : 0);
+    const add1 = (i, value, period = 1) => series[i].points.push({ day, period, value: Math.round(value * 10) / 10 });
+    add1(0, Math.round(58 + n / 50 - strain * 9 + wobble() * 1.5));
+    if (n % 7 === 0) add1(1, Math.round(29 + strain * 11 + wobble() * 3), 7);
+    add1(2, Math.round(Math.min(100, 82 - strain * 24 + wobble() * 11)));
+    if (isoOf(day).endsWith('-01')) add1(3, 43 + n / 110 - strain * 0.4, 30);
     steps.push({ day, span: 1, steps: Math.round(6200 + rnd() * 4800 + (trained ? 3100 : 0) + (holiday ? 5200 : 0)) });
   }
-  return { workouts, nights, steps, problems: [], csvActivities: false };
+  return { workouts, nights, steps, series, lifts: [], problems: [], csvActivities: false };
 }

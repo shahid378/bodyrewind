@@ -1,29 +1,31 @@
 // Reads the CSV files that Garmin Connect on the web exports straight away:
-// Activities.csv and the Sleep and Steps reports.
+// Activities.csv and the Sleep and Steps reports here, every other report in series.js.
 
 import { parseCsv, number, clockSeconds, sleepHours, clockMinutes } from './csv.js';
 import { parseDateColumn } from './dates.js';
+import { readSeries } from './series.js';
 
 const KM_PER_MILE = 1.609344;
 
 /**
  * @param {string} text the CSV
- * @param {{today: number, miles?: boolean}} options `today` settles dates with no year
- * @returns {{kind: string, workouts?: object[], nights?: object[], steps?: object[]}}
+ * @param {{today: number, miles?: boolean, name?: string}} options `today` settles dates with no year
+ * @returns {{kind: string, workouts?: object[], nights?: object[], steps?: object[], series?: object[], lifts?: object}}
  */
-export function readReport(text, { today, miles = false }) {
-  const [header = [], ...rows] = parseCsv(text);
+export function readReport(text, { today, miles = false, name = '' }) {
+  const table = parseCsv(text);
+  const [header = [], ...rows] = table;
   const col = new Map();
   header.forEach((h, i) => { if (!col.has(h.toLowerCase())) col.set(h.toLowerCase(), i); });
-  const has = (name) => col.has(name);
-  const get = (row, name) => (has(name) ? row[col.get(name)] : undefined);
+  const has = (label) => col.has(label);
+  const get = (row, label) => (has(label) ? row[col.get(label)] : undefined);
 
   if (has('activity type') && has('date') && has('time')) return activities(rows, get, { today, miles });
-  if (has('avg score') || has('avg duration')) return { kind: 'weekly-sleep' };
-  if (has('bedtime') || (has('score') && has('duration'))) return sleep(rows, get, today);
+  const weeklySleep = has('avg score') || has('avg duration');
+  if (!weeklySleep && (has('bedtime') || (has('score') && has('duration')))) return sleep(rows, get, today);
   // Intensity minutes also have an "Actual" column, next to a "Value" one.
   if ((has('actual') && !has('value')) || has('steps')) return steps(rows, get, today);
-  return { kind: 'unknown' };
+  return readSeries(table, { today, name });
 }
 
 function activities(rows, get, { today, miles }) {
@@ -65,6 +67,7 @@ function sleep(rows, get, today) {
       bed: clockMinutes(get(r, 'bedtime')),
       wake: clockMinutes(get(r, 'wake time')),
       restingHr: number(get(r, 'resting heart rate')),
+      hrv: number(get(r, 'hrv status')),
     });
   });
   return { kind: 'sleep', nights };

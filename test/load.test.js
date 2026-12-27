@@ -39,21 +39,8 @@ test('converts miles and yards', async () => {
 test('reads the 4 week sleep report and skips nights without the watch', async () => {
   const { nights } = await load({ 'Sleep.csv': SLEEP });
   assert.equal(nights.length, 2);
-  assert.deepEqual({ ...nights[1], day: isoOf(nights[1].day) }, { day: '2026-07-12', score: 84, hours: 7.55, bed: 1420, wake: 454, restingHr: 46 });
+  assert.deepEqual({ ...nights[1], day: isoOf(nights[1].day) }, { day: '2026-07-12', score: 84, hours: 7.55, bed: 1420, wake: 454, restingHr: 46, hrv: 54 });
   assert.equal(nights[0].bed, 554);
-});
-test('explains weekly sleep and lists reports it does not use once', async () => {
-  const { nights, problems } = await load({
-    'Year.csv': 'Date,Avg Score,Avg Quality,Avg Duration,Avg Bedtime,Avg Wake Time\nJul 6-12,73,Fair,6h 29min,1:15 AM,8:01 AM\n',
-    'Stress.csv': ',Stress\n07/06/2026,30\n',
-    'Minutes.csv': 'Intensity Minutes\n,Actual,Value\n2026-07-06,30,30 min\n',
-    'Hr.csv': 'Max Heart Rate\n,Value,Heart Rate\n2026-06-01,140,140 bpm\n',
-    'Hill.csv': ',Hill Score\n07/06/2026,30\n',
-  });
-  assert.equal(nights.length, 0);
-  assert.equal(problems.length, 2);
-  assert.match(problems[0], /choose 4 weeks/);
-  assert.match(problems[1], /and 1 more/);
 });
 test('steps: tells weekly totals from days, and never counts a day twice', async () => {
   const weekly = '\uFEFF,Actual\n06/22/2026,40137\n06/29/2026,44749\n07/06/2026,51612\n';

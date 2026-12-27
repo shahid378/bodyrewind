@@ -4,6 +4,8 @@ import { summarize, yearsIn, isGood } from './stats.js';
 import { layout, draw } from './nights.js';
 import { drawCard, headline } from './card.js';
 import { toDay } from './dates.js';
+import { trends, topLifts } from './series.js';
+import { trendCard } from './trend-card.js';
 import * as f from './format.js';
 
 const $ = (id) => document.getElementById(id);
@@ -35,6 +37,9 @@ function render() {
   renderSports(workouts);
   renderRecords(summary);
   renderEffect(sleep.effect);
+  renderTrends();
+  $('picture').hidden = !sleep.list.length && !workouts.list.length;
+  $('months-part').hidden = $('picture').hidden;
   $('months').replaceChildren(...summary.months.map((m, i) => {
     const row = el('tr'), nights = el('td'), wrap = el('div'), bar = el('i');
     bar.style.width = m.nights ? `${(m.good / 31) * 62}%` : '0';
@@ -94,6 +99,39 @@ function renderEffect(e) {
   );
 }
 
+function renderTrends() {
+  const groups = trends(data, year), lists = topLifts(data.lifts, year);
+  const all = groups.flatMap((g) => g.list.flatMap((s) => s.points));
+  $('trends-part').hidden = !all.length && !lists.length;
+  const from = Math.min(...all.map((p) => p.day)), to = Math.max(...all.map((p) => p.day + p.period - 1));
+  $('trends').replaceChildren(...groups.map(({ name, list }) => {
+    const box = el('details', null, { open: name !== 'Training detail' }), grid = el('div', null, { className: 'cards' });
+    grid.append(...list.map((s) => trendCard(s, from, to)));
+    box.append(el('summary', `${name} (${list.length})`), grid);
+    return box;
+  }), ...lists.map(({ label, top }) => {
+    const box = el('details', null, { open: true });
+    box.append(el('summary', label), ...top.map((x) => {
+      const row = el('div', null, { className: 'sport' }), line = el('p'), bar = el('i');
+      line.append(el('b', x.name), el('span', `${f.count(x.reps)} reps`));
+      bar.style.width = `${(x.reps / top[0].reps) * 100}%`;
+      row.append(line, bar);
+      return row;
+    }));
+    return box;
+  }));
+}
+
+function renderFiles({ used = [], unused = [] }) {
+  const box = $('files-read');
+  box.hidden = !used.length && !unused.length;
+  box.querySelector('summary').textContent = `Used ${used.length} of ${f.plural(used.length + unused.length, 'file')}`;
+  box.querySelector('ul').replaceChildren(
+    ...unused.map((u) => el('li', `Not used: ${u.name} (${u.why})`)),
+    ...used.map((u) => el('li', `${u.name}: ${u.as}`)),
+  );
+}
+
 function drawChart() {
   const canvas = $('chart');
   const w = canvas.clientWidth, h = canvas.clientHeight, dpr = window.devicePixelRatio || 1;
@@ -149,14 +187,15 @@ async function open(list) {
   let next;
   try {
     next = await loadFiles(list, { today, miles: miles(), onProgress: (t) => { if (turn === loading) $('status').textContent = t; } });
-  } catch (err) { next = { workouts: [], nights: [], steps: [], problems: [`Something went wrong while reading: ${err.message}`] }; }
+  } catch (err) { next = { workouts: [], nights: [], steps: [], series: [], lifts: [], problems: [`Something went wrong while reading: ${err.message}`] }; }
   if (turn !== loading) return;
 
   const years = yearsIn(next);
   $('status').textContent = '';
-  if (!years.length && !next.problems.length) next.problems.push('No workouts, sleep or steps were found in there. Drop the Garmin export ZIP or the CSV reports.');
+  if (!years.length && !next.problems.length) next.problems.push('No dated Garmin data was found in there. Drop the Garmin export ZIP or CSV reports, exported in English.');
   $('problems').replaceChildren(...next.problems.map((p) => el('li', p)));
   $('problems').hidden = !next.problems.length;
+  renderFiles(next);
   if (!years.length) return;
   data = next; files = list; active = null; $('tip').hidden = true;
   if (!years.includes(year)) year = years[0];

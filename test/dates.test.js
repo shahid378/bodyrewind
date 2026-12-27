@@ -19,5 +19,8 @@ test('dates without a year are the latest ones already past', () => {
   assert.deepEqual(read(['Feb 29']), ['2024-02-29']);
 });
 test('rejects what is not a date', () => {
-  assert.deepEqual(read(['--', '', '31/02/2026', 'Dec 6-12']), [null, null, null, null]);
+  assert.deepEqual(read(['--', '', '31/02/2026', 'Running']), [null, null, null, null]);
+});
+test('months and week ranges go by their first day', () => {
+  assert.deepEqual(read(['Jun 2026', 'Dec 6-12', 'Nov 29 - Dec 5', 'Dec 28, 2025 - Jan 3, 2026']), ['2026-06-01', '2026-12-06', '2026-11-29', '2025-12-28']);
 });

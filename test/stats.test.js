@@ -1,6 +1,7 @@
 import test from 'node:test';
 import assert from 'node:assert/strict';
-import { summarize, longestStreak, meanClock, sportOf, isGood } from '../src/stats.js';
+import { summarize, longestStreak, meanClock, isGood } from '../src/stats.js';
+import { sportOf } from '../src/sports.js';
 import { demoData } from '../src/demo.js';
 import { headline, cardFigures } from '../src/card.js';
 import { toDay } from '../src/dates.js';

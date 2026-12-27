@@ -1,21 +1,9 @@
 import { yearOf, monthOf, toDay } from './dates.js';
+import { isTraining, sportOf } from './sports.js';
 
 export const GOOD_SCORE = 80;   // where Garmin's own rating turns "Good"
 export const GOOD_HOURS = 7;    // used for nights without a score
 
-// Recorded on the watch, but the engine did the work.
-const NOT_WORKOUTS = /motor|driving|flying|hang_glid|sky_div|atv|snowmobil|boating/;
-const SPORTS = [
-  ['Gym', /strength|gym|fitness_equipment|weight/],
-  ['Running', /run/],
-  ['Cycling', /cycl|bik|ride|bmx/],
-  ['Swimming', /swim/],
-  ['Walking and hiking', /walk|hik|rucking|mountaineer/],
-  ['Cardio and HIIT', /cardio|hiit|elliptical|stair|jump_rope|row/],
-  ['Yoga and Pilates', /yoga|pilates|stretch|mobility/],
-];
-
-export const sportOf = (type) => SPORTS.find(([, re]) => re.test(type))?.[0] ?? 'Other sports';
 export const isGood = (n) => (n.score != null ? n.score >= GOOD_SCORE : n.hours >= GOOD_HOURS);
 
 const sum = (list, f) => list.reduce((n, x) => n + f(x), 0);
@@ -42,14 +30,15 @@ export function longestStreak(days) {
   return best;
 }
 
-export function yearsIn({ workouts, nights, steps }) {
-  return [...new Set([...workouts, ...nights, ...steps].map((x) => yearOf(x.day)))].sort((a, b) => b - a);
+export function yearsIn({ workouts, nights, steps, series = [], lifts = [] }) {
+  const others = [...series.flatMap((s) => s.points), ...lifts.flatMap((l) => l.rows)];
+  return [...new Set([...workouts, ...nights, ...steps, ...others].map((x) => yearOf(x.day)))].sort((a, b) => b - a);
 }
 
 export function summarize(data, year) {
   const inYear = (x) => yearOf(x.day) === year;
   const all = data.workouts.filter(inYear);
-  const workouts = all.filter((w) => !NOT_WORKOUTS.test(w.type));
+  const workouts = all.filter((w) => isTraining(w.type));
   const nights = data.nights.filter(inYear);
   const steps = data.steps.filter(inYear);
   const good = nights.filter(isGood), rough = nights.filter((n) => !isGood(n));
@@ -68,7 +57,11 @@ export function summarize(data, year) {
   const after = scored.filter((n) => active.has(n.day - 1)).map((n) => n.score);
   const rest = scored.filter((n) => !active.has(n.day - 1)).map((n) => n.score);
 
-  const everything = [...workouts, ...nights, ...steps];
+  // A weekly total can start before the watch was first worn, so single days go first.
+  const single = [...workouts, ...nights, ...steps.filter((x) => x.span === 1)];
+  const main = single.length ? single : steps;
+  // Other reports only set the dates when there is nothing else. They often cover a full year.
+  const everything = main.length ? main : (data.series ?? []).flatMap((x) => x.points).filter(inYear).map((p) => ({ day: p.day, span: p.period }));
   const hr = nights.filter((n) => n.restingHr);
   return {
     year,

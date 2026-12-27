@@ -28,14 +28,15 @@
   <div class="drop" id="drop">
     <label class="button" for="file">Choose Garmin files</label>
     <input id="file" type="file" multiple accept=".zip,.csv,.json">
-    <p>or drop them anywhere: the export ZIP, its folder, or CSV reports</p>
+    <p>or drop them anywhere, all at once: every CSV report you have, or the export ZIP</p>
     <label class="check"><input id="miles" type="checkbox"> My Garmin uses miles</label>
   </div>
 </section>
 <p class="band status" id="status" role="status"></p>
 <ul class="band problems" id="problems" hidden></ul>
+<div class="band"><details id="files-read" hidden><summary></summary><ul></ul></details></div>
 
-<section class="picture" aria-labelledby="picture-title">
+<section class="picture" id="picture" aria-labelledby="picture-title">
   <div class="band key">
     <h2 id="picture-title">Sample data: a made-up year</h2>
     <p><span><i class="good"></i><span id="good-label">Good night</span></span><span><i class="rough"></i>Rough night</span><span><i class="work"></i>Training</span></p>
@@ -50,7 +51,11 @@
   <div><h2>For the record</h2><dl id="records"></dl></div>
 </section>
 <section class="field" id="effect-part"><div class="band" id="effect"></div></section>
-<section class="band">
+<section class="band" id="trends-part">
+  <h2>Everything else your watch measured</h2>
+  <div id="trends"></div>
+</section>
+<section class="band" id="months-part">
   <h2>Month by month</h2>
   <table>
     <thead><tr><th>Month</th><th>Good nights</th><th>Workouts</th><th>Hours</th></tr></thead>
@@ -80,8 +85,8 @@
       <ol>
         <li>Open <a href="https://connect.garmin.com/">Garmin Connect</a> on a computer, set to English.</li>
         <li>In Activities, scroll until your whole year has loaded, then choose Export CSV.</li>
-        <li>In Reports, open the sleep report, choose 4 weeks and export. Go back 4 weeks and repeat for the months you want. The 1 year view only has weekly averages.</li>
-        <li>Export the steps report too, if you want steps.</li>
+        <li>In Reports, open the sleep report, choose 4 weeks and export. Go back 4 weeks and repeat for the months you want. The 1 year view has weekly averages, which can't tell good nights from rough ones.</li>
+        <li>Export any other report you like: steps, HRV, Body Battery, stress, VO₂ max, weight and so on. Each becomes a chart.</li>
       </ol>
       <p>Drop all the CSV files here together. Overlaps are fine.</p>
     </div>

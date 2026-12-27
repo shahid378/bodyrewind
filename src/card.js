@@ -24,7 +24,8 @@ export function cardFigures(s, { miles, h24 }) {
 export function headline(s) {
   if (s.sleep.count) return [`${count(s.sleep.good)} good ${s.sleep.good === 1 ? 'night' : 'nights'}.`, `${count(s.sleep.rough)} rough ${s.sleep.rough === 1 ? 'one' : 'ones'}.`];
   if (s.workouts.count) return [`${plural(s.workouts.count, 'workout')}.`, s.workouts.hours < 1 ? `${Math.round(s.workouts.hours * 60)} minutes.` : `${plural(Math.round(s.workouts.hours), 'hour')}.`];
-  return [`${bigCount(s.steps.total)}`, 'steps.'];
+  if (s.steps.total) return [`${bigCount(s.steps.total)}`, 'steps.'];
+  return [`My ${s.year},`, 'measured.'];
 }
 
 export function drawCard(canvas, s, { size = 'post', miles = false, h24 = false, credit = '' } = {}) {

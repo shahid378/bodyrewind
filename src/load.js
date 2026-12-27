@@ -8,47 +8,50 @@ import { readAccount, familyOf } from './account.js';
  * @param {{today: number, miles?: boolean, onProgress?: (text: string) => void}} options
  */
 export async function loadFiles(files, { today, miles = false, onProgress = () => {} }) {
-  const data = { workouts: [], nights: [], steps: [], problems: [], csvActivities: false };
-  const account = [], unused = [];
+  const data = { workouts: [], nights: [], steps: [], series: [], lifts: [], problems: [], used: [], unused: [], csvActivities: false };
+  const account = [];
 
   const visit = async (name, text) => {
     const short = name.split('/').pop();
     const family = familyOf(name);
     if (family) {
       onProgress(`Reading ${{ activities: 'workouts', sleep: 'sleep', daily: 'steps' }[family]}`);
-      try { account.push({ family, json: JSON.parse(await text()) }); }
+      try { account.push({ family, json: JSON.parse(await text()) }); data.used.push({ name: short, as: 'account export' }); }
       catch { data.problems.push(`${short} could not be read, so it was skipped.`); }
     } else if (/\.csv$/i.test(name)) {
-      const report = readReport(await text(), { today, miles });
-      if (report.kind === 'weekly-sleep') {
-        data.problems.push(`${short} only has weekly averages. In the sleep report, choose 4 weeks and export again to get single nights.`);
-      } else if (report.kind === 'unknown') {
-        unused.push(short);
-      } else {
-        if (report.kind === 'activities') data.csvActivities = true;
-        for (const k of ['workouts', 'nights', 'steps']) if (report[k]) data[k].push(...report[k]);
-      }
-    }
+      let report;
+      try { report = readReport(await text(), { today, miles, name }); }
+      catch { data.problems.push(`${short} could not be read, so it was skipped.`); return; }
+      if (report.kind === 'activities') data.csvActivities = true;
+      for (const k of ['workouts', 'nights', 'steps', 'series']) if (report[k]) data[k].push(...report[k]);
+      if (report.lifts) data.lifts.push(report.lifts);
+      const as = {
+        activities: `${report.workouts?.length} workouts`, sleep: `${report.nights?.length} nights`, steps: 'Steps',
+        series: report.series?.map((s) => s.label).join(', '), lifts: report.lifts?.label,
+      }[report.kind];
+      const empty = [report.workouts, report.nights, report.steps].some((l) => l && !l.length);
+      if (!as) data.unused.push({ name: short, why: report.kind === 'target' ? 'a daily target, not something you did' : 'no dates with numbers in it' });
+      else if (empty) data.unused.push({ name: short, why: 'nothing recorded in that period' });
+      else data.used.push({ name: short, as });
+    } else data.unused.push({ name: short, why: 'not a CSV or Garmin export file' });
   };
 
   for (const { name, blob } of files) {
     if (/\.zip$/i.test(name)) {
       onProgress('Opening the ZIP');
       try {
-        for (const e of await readZip(blob)) {
-          if (familyOf(e.name) || /(^|\/)(Activities|Sleep|Steps)[^/]*\.csv$/i.test(e.name)) await visit(e.name, e.text);
+        const entries = await readZip(blob);
+        // Garmin's export also holds account and order files. Those stay closed.
+        const official = entries.some((e) => /(^|\/)DI_CONNECT\//.test(e.name));
+        for (const e of entries) {
+          if (familyOf(e.name) || (!official && /\.csv$/i.test(e.name) && !/__MACOSX/.test(e.name))) await visit(e.name, e.text);
         }
       } catch (err) { data.problems.push(`${name}: ${err.message}`); }
     } else await visit(name, () => blob.text());
   }
 
-  if (unused.length) {
-    const names = unused.slice(0, 3).join(', ') + (unused.length > 3 ? ` and ${unused.length - 3} more` : '');
-    data.problems.push(`Not used: ${names}. This page reads the Activities, Sleep and Steps reports, exported in English.`);
-  }
-
   const fromAccount = readAccount(account);
-  for (const k of ['workouts', 'nights', 'steps']) data[k].push(...fromAccount[k]);
+  for (const k of ['workouts', 'nights', 'steps', 'series']) data[k].push(...fromAccount[k]);
   return { ...data, ...dedupe(data) };
 }
 
