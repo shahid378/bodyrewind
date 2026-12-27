@@ -1,5 +1,7 @@
 # BodyRewind for Garmin
 
+[![Garmin years drawn](https://img.shields.io/endpoint?url=https%3A%2F%2Fbodyrewind.pages.dev%2Fapi%2Fbadge)](https://bodyrewind.pages.dev)
+
 **Every night and every workout of your Garmin year, in one picture.** Free, open source, and nothing leaves your browser.
 
 **[Open BodyRewind](https://bodyrewind.pages.dev)** (it starts with a made-up year, so you can look before you have your files)
