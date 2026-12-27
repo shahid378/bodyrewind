@@ -1,9 +1,9 @@
 import test from 'node:test';
 import assert from 'node:assert/strict';
-import { loadFiles } from '../src/load.js';
-import { familyOf } from '../src/account.js';
-import { readZip } from '../src/zip.js';
-import { isoOf, toDay } from '../src/dates.js';
+import { loadFiles } from '../site/src/load.js';
+import { familyOf } from '../site/src/account.js';
+import { readZip } from '../site/src/zip.js';
+import { isoOf, toDay } from '../site/src/dates.js';
 import { makeZip, blob } from './helpers.js';
 
 const today = toDay(2026, 12, 27);

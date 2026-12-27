@@ -1,6 +1,6 @@
 import test from 'node:test';
 import assert from 'node:assert/strict';
-import { parseDateColumn, isoOf, toDay } from '../src/dates.js';
+import { parseDateColumn, isoOf, toDay } from '../site/src/dates.js';
 
 const today = toDay(2026, 12, 27);
 const read = (values, t = today) => parseDateColumn(values, t).map((d) => (d == null ? null : isoOf(d)));

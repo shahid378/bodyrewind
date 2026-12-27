@@ -1,6 +1,6 @@
 import test from 'node:test';
 import assert from 'node:assert/strict';
-import { countOnce } from '../src/counter.js';
+import { countOnce } from '../site/src/counter.js';
 
 const fake = () => { const m = new Map(); return { getItem: (k) => m.get(k) ?? null, setItem: (k, v) => m.set(k, v) }; };
 const setup = (reply) => {

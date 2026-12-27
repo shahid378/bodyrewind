@@ -1,8 +1,8 @@
 import test from 'node:test';
 import assert from 'node:assert/strict';
-import { layout } from '../src/nights.js';
-import { summarize } from '../src/stats.js';
-import { toDay } from '../src/dates.js';
+import { layout } from '../site/src/nights.js';
+import { summarize } from '../site/src/stats.js';
+import { toDay } from '../site/src/dates.js';
 
 const box = { x: 0, y: 0, w: 1000, h: 400 };
 const year = (days, bed = 1400, wake = 420) => summarize({

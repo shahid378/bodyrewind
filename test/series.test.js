@@ -1,9 +1,9 @@
 import test from 'node:test';
 import assert from 'node:assert/strict';
-import { loadFiles } from '../src/load.js';
-import { trends, topLifts, readCell, nameHint } from '../src/series.js';
-import { yearsIn, summarize } from '../src/stats.js';
-import { isoOf, toDay } from '../src/dates.js';
+import { loadFiles } from '../site/src/load.js';
+import { trends, topLifts, readCell, nameHint } from '../site/src/series.js';
+import { yearsIn, summarize } from '../site/src/stats.js';
+import { isoOf, toDay } from '../site/src/dates.js';
 import { blob, makeZip } from './helpers.js';
 
 const today = toDay(2026, 12, 27);

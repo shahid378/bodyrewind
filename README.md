@@ -2,9 +2,9 @@
 
 **Every night and every workout of your Garmin year, in one picture.** Free, open source, and nothing leaves your browser.
 
-It starts with a made-up year, so you can look before you have your files.
+**[Open BodyRewind](https://bodyrewind.pages.dev)** (it starts with a made-up year, so you can look before you have your files)
 
-![Every night of a sample year drawn as a bar from bedtime to wake-up, blue for good and red for rough, with training below](docs/preview.png)
+![Every night of a sample year drawn as a bar from bedtime to wake-up, blue for good and red for rough, with training below](site/docs/preview.png)
 
 Most year recaps count kilometres. This one starts with sleep: each night is a bar from bedtime to wake-up, coloured by your sleep score, with that day's training under it.
 
@@ -30,7 +30,7 @@ You can mix both. Days that appear twice are counted once, and the 1 year sleep 
 
 Your files are read in the tab and never uploaded. There are no accounts, cookies, trackers or outside services, and the page's Content Security Policy (`connect-src 'self'`) stops it from contacting any other site.
 
-The site counts two things, visits and recaps made, as [two running totals](server/worker.js). A request to the counter carries only the word `visits` or `recaps`. No addresses, browser details, times or stats are stored.
+The site counts two things, visits and recaps made, as [two running totals](functions/api/%5B%5Bpath%5D%5D.js). A request to the counter carries only the word `visits` or `recaps`. No addresses, browser details, times or stats are stored.
 
 From a full export it opens only the workout, sleep and daily summary files, never your profile, emails or GPS tracks.
 
@@ -49,7 +49,7 @@ From a full export it opens only the workout, sleep and daily summary files, nev
 
 ## Development
 
-Plain ES modules, no dependencies, no build step. The page works on any static host; `server/` is only the counter, and without it the page simply shows no count. Tests need Node 20 or later.
+Plain ES modules, no dependencies, no build step. The page works on any static host; `site/` is the whole page, `functions/` is only the counter, and without it the page simply shows no count. Tests need Node 20 or later.
 
 ```sh
 npm start   # http://localhost:8000
@@ -58,20 +58,20 @@ npm test
 
 | File | Job |
 |---|---|
-| `src/zip.js`, `csv.js`, `dates.js` | Reading formats |
-| `src/reports.js`, `account.js`, `load.js` | Workouts, sleep and steps from CSV reports or the account export, and merging them |
-| `src/series.js`, `trend-card.js` | Every other report, read by its structure, and its chart |
-| `src/stats.js` | Every number on the page |
-| `src/nights.js`, `card.js` | The picture and the share image |
-| `src/app.js`, `demo.js` | The page and its sample year |
-| `src/counter.js`, `server/worker.js` | The two public totals |
+| `site/src/zip.js`, `csv.js`, `dates.js` | Reading formats |
+| `site/src/reports.js`, `account.js`, `load.js` | Workouts, sleep and steps from CSV reports or the account export, and merging them |
+| `site/src/series.js`, `trend-card.js` | Every other report, read by its structure, and its chart |
+| `site/src/stats.js` | Every number on the page |
+| `site/src/nights.js`, `card.js` | The picture and the share image |
+| `site/src/app.js`, `demo.js` | The page and its sample year |
+| `site/src/counter.js`, `functions/api/[[path]].js` | The two public totals |
 
-Good first contributions: CSV headers in other languages, and more sports in `src/sports.js`.
+Good first contributions: CSV headers in other languages, and more sports in `site/src/sports.js`.
 
 ## Hosting your own
 
-It runs on Cloudflare's free plan: import the repository under Workers & Pages and deploy, or run `npx wrangler deploy`. The counter creates its own storage.
+It runs on Cloudflare Pages' free plan. Create a D1 database, put its id in `wrangler.jsonc`, and import the repository as a Pages project with no build command. The `site` folder also works on any static host, without the counter.
 
 ## Licence
 
-[MIT](LICENSE). The font is [Familjen Grotesk](https://github.com/Familjen-Sthlm/Familjen-Grotesk) under the [OFL](fonts/OFL.txt). Not affiliated with Garmin.
+[MIT](LICENSE). The font is [Familjen Grotesk](https://github.com/Familjen-Sthlm/Familjen-Grotesk) under the [OFL](site/fonts/OFL.txt). Not affiliated with Garmin.

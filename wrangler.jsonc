@@ -1,11 +1,8 @@
 {
-  // Hosting on Cloudflare: the site as static files, plus the counter in server/.
+  // Hosting on Cloudflare Pages: the site as static files, plus the counter in functions/.
   "name": "bodyrewind",
-  "main": "server/worker.js",
+  "pages_build_output_dir": "site",
   "compatibility_date": "2026-12-01",
-  "assets": { "directory": "." },
-  "durable_objects": { "bindings": [{ "name": "COUNTER", "class_name": "Counter" }] },
-  "migrations": [{ "tag": "v1", "new_sqlite_classes": ["Counter"] }],
-  // No request logs.
-  "observability": { "enabled": false }
+  // Two totals. To host your own copy, create a D1 database and put its id here.
+  "d1_databases": [{ "binding": "DB", "database_name": "bodyrewind-counter", "database_id": "a6dc237b-b2e0-4e6f-856d-ff778cdfec40" }]
 }
