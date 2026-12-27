@@ -130,3 +130,7 @@ test('unnamed files that disagree are kept apart', async () => {
   const c = await charts({ 'Average Heart Rate.csv': f(140), 'Average Heart Rate (1).csv': f(140), 'Average Heart Rate (2).csv': f(110) });
   assert.deepEqual(Object.keys(c), ['Average Heart Rate (file 1)', 'Average Heart Rate (file 2)']);
 });
+test('a year holding only zeros is not offered', async () => {
+  const data = await load({ 'i.csv': 'Intensity Minutes\n,Actual,Value\n2025-12-29,0,150\n2026-01-05,40,150\n2026-01-12,40,150\n' });
+  assert.deepEqual(yearsIn(data), [2026]);
+});

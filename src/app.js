@@ -26,7 +26,7 @@ function render() {
   if (files) {
     $('title').textContent = `${headline(summary).join(' ')}`;
     $('lede').textContent = `Your ${year}, from ${f.date(summary.first)} to ${f.date(summary.last)}. Nothing left this tab.`;
-    $('picture-title').textContent = 'Every night, every workout';
+    $('picture-title').textContent = sleep.list.length || workouts.list.length ? 'Every night, every workout' : `No single nights or workouts in ${year}`;
   }
   $('good-label').textContent = sleep.count && sleep.byHours === sleep.count ? 'Good night (7 h or more)' : 'Good night (score 80 or more)';
 
@@ -38,8 +38,9 @@ function render() {
   renderRecords(summary);
   renderEffect(sleep.effect);
   renderTrends();
-  $('picture').hidden = !sleep.list.length && !workouts.list.length;
-  $('months-part').hidden = $('picture').hidden;
+  // The year picker lives above the picture, so only the picture itself goes.
+  const nothing = !sleep.list.length && !workouts.list.length;
+  for (const id of ['chart-part', 'legend', 'months-part']) $(id).hidden = nothing;
   $('months').replaceChildren(...summary.months.map((m, i) => {
     const row = el('tr'), nights = el('td'), wrap = el('div'), bar = el('i');
     bar.style.width = m.nights ? `${(m.good / 31) * 62}%` : '0';

@@ -31,7 +31,7 @@ export function longestStreak(days) {
 }
 
 export function yearsIn({ workouts, nights, steps, series = [], lifts = [] }) {
-  const others = [...series.flatMap((s) => s.points), ...lifts.flatMap((l) => l.rows)];
+  const others = [...series.flatMap((s) => s.points.filter((p) => p.value !== 0)), ...lifts.flatMap((l) => l.rows)];
   return [...new Set([...workouts, ...nights, ...steps, ...others].map((x) => yearOf(x.day)))].sort((a, b) => b - a);
 }
 

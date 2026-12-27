@@ -36,13 +36,13 @@
 <ul class="band problems" id="problems" hidden></ul>
 <div class="band"><details id="files-read" hidden><summary></summary><ul></ul></details></div>
 
-<section class="picture" id="picture" aria-labelledby="picture-title">
+<section class="picture" aria-labelledby="picture-title">
   <div class="band key">
     <h2 id="picture-title">Sample data: a made-up year</h2>
-    <p><span><i class="good"></i><span id="good-label">Good night</span></span><span><i class="rough"></i>Rough night</span><span><i class="work"></i>Training</span></p>
+    <p id="legend"><span><i class="good"></i><span id="good-label">Good night</span></span><span><i class="rough"></i>Rough night</span><span><i class="work"></i>Training</span></p>
     <label id="year-field" hidden>Year <select id="year"></select></label>
   </div>
-  <div class="chart band"><canvas id="chart" tabindex="0" role="img" aria-label="Every night and workout of the year"></canvas><div id="tip" hidden></div></div>
+  <div class="chart band" id="chart-part"><canvas id="chart" tabindex="0" role="img" aria-label="Every night and workout of the year"></canvas><div id="tip" hidden></div></div>
 </section>
 
 <div id="report">
